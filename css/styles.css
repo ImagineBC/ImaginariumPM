@@ -1,45 +1,45 @@
 /* ============================================================
    Imaginarium PM — Project Tracker
-   Dark theme, emerald accent, responsive
+   Dark gray theme, ember/orange accent
    ============================================================ */
 
 /* --- Reset & Base --- */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
-  /* Surfaces */
-  --bg-root:      #0b0b12;
-  --bg-surface:   #111119;
-  --bg-card:      #16161f;
-  --bg-elevated:  #1c1c28;
-  --bg-input:     #1e1e2a;
-  --bg-hover:     #22222f;
-  --border:       #2a2a3a;
-  --border-light: #33334a;
+  /* Surfaces — warm dark grays */
+  --bg-root:      #1a1a1a;
+  --bg-surface:   #212121;
+  --bg-card:      #282828;
+  --bg-elevated:  #303030;
+  --bg-input:     #2c2c2c;
+  --bg-hover:     #353535;
+  --border:       #3d3d3d;
+  --border-light: #4a4a4a;
 
   /* Text */
-  --text-primary:   #e8e8f0;
-  --text-secondary: #9898ad;
-  --text-muted:     #65657a;
-  --text-inverse:   #0b0b12;
+  --text-primary:   #ececec;
+  --text-secondary: #a0a0a0;
+  --text-muted:     #6b6b6b;
+  --text-inverse:   #1a1a1a;
 
-  /* Accent */
-  --accent:         #00c896;
-  --accent-dim:     #00c89622;
-  --accent-hover:   #00e0a8;
-  --accent-glow:    #00c89633;
+  /* Accent — ember/orange */
+  --accent:         #e8733a;
+  --accent-dim:     #e8733a20;
+  --accent-hover:   #f0854e;
+  --accent-glow:    #e8733a30;
 
   /* Status */
-  --status-backlog:     #64748b;
-  --status-in-progress: #f59e0b;
+  --status-backlog:     #7a7a8a;
+  --status-in-progress: #e8733a;
   --status-review:      #a78bfa;
-  --status-done:        #00c896;
+  --status-done:        #4ade80;
 
   /* Priority */
   --priority-critical: #ef4444;
   --priority-high:     #f97316;
   --priority-medium:   #eab308;
-  --priority-low:      #64748b;
+  --priority-low:      #7a7a8a;
 
   /* Layout */
   --header-height: 72px;
@@ -1215,7 +1215,7 @@ body {
 .note-cat-meeting { background: rgba(59, 130, 246, 0.12); color: #3b82f6; }
 .note-cat-decision { background: rgba(245, 158, 11, 0.12); color: #f59e0b; }
 .note-cat-reference { background: rgba(139, 92, 246, 0.12); color: #8b5cf6; }
-.note-cat-spec { background: rgba(0, 200, 150, 0.12); color: #00c896; }
+.note-cat-spec { background: rgba(232, 115, 58, 0.12); color: #e8733a; }
 
 .note-card-author {
   font-size: 0.7rem;
