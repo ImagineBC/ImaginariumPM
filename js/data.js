@@ -42,7 +42,8 @@ const DataStore = (() => {
       team: [],
       phases: [],
       categories: [],
-      tasks: []
+      tasks: [],
+      notes: []
     };
   }
 
@@ -163,9 +164,52 @@ const DataStore = (() => {
     return { total, done, inProgress, review, backlog, pct };
   }
 
+  // --- Notes CRUD ---
+  function getNotes() {
+    return _data && _data.notes ? _data.notes : [];
+  }
+
+  function findNote(id) {
+    return _data && _data.notes ? _data.notes.find(n => n.id === id) : null;
+  }
+
+  function addNote(note) {
+    if (!_data.notes) _data.notes = [];
+    if (!note.id) {
+      const maxNum = _data.notes.reduce((max, n) => {
+        const num = parseInt(n.id.replace("N-", ""), 10);
+        return isNaN(num) ? max : Math.max(max, num);
+      }, 0);
+      note.id = `N-${String(maxNum + 1).padStart(3, "0")}`;
+    }
+    if (!note.created) note.created = new Date().toISOString().slice(0, 10);
+    _data.notes.push(note);
+    save();
+    return note;
+  }
+
+  function updateNote(id, updates) {
+    if (!_data.notes) return null;
+    const idx = _data.notes.findIndex(n => n.id === id);
+    if (idx === -1) return null;
+    Object.assign(_data.notes[idx], updates);
+    save();
+    return _data.notes[idx];
+  }
+
+  function deleteNote(id) {
+    if (!_data.notes) return false;
+    const idx = _data.notes.findIndex(n => n.id === id);
+    if (idx === -1) return false;
+    _data.notes.splice(idx, 1);
+    save();
+    return true;
+  }
+
   return {
     load, getData, getTasks, getTeam, getPhases, getCategories, getProject,
     findTask, addTask, updateTask, deleteTask,
+    getNotes, findNote, addNote, updateNote, deleteNote,
     exportJSON, importJSON, reset, getStats, save
   };
 })();

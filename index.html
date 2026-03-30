@@ -9,7 +9,23 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect rx='18' width='100' height='100' fill='%2300c896'/><text x='50' y='68' font-size='52' font-weight='bold' text-anchor='middle' fill='%230b0b12'>IM</text></svg>">
 </head>
 <body>
-  <div id="app">
+
+  <!-- Login Screen -->
+  <div id="login-screen" class="login-screen">
+    <div class="login-card">
+      <div class="login-logo">IM</div>
+      <h1 class="login-title">Imaginarium PM</h1>
+      <p class="login-subtitle">Town Project Tracker</p>
+      <div class="login-form">
+        <input type="password" class="form-input login-input" id="login-password" placeholder="Enter password..." autocomplete="off">
+        <button class="btn btn-primary login-btn" id="login-btn">Enter</button>
+      </div>
+      <p class="login-error" id="login-error">Incorrect password</p>
+    </div>
+  </div>
+
+  <!-- App Content (hidden until authenticated) -->
+  <div id="app-content" style="display:none">
 
     <!-- Header -->
     <header class="header">
@@ -30,9 +46,10 @@
       <div class="view-toggle">
         <button class="view-btn active" data-view="board">Board</button>
         <button class="view-btn" data-view="list">List</button>
+        <button class="view-btn" data-view="notes">Notes & Docs</button>
       </div>
 
-      <div class="filter-group">
+      <div class="filter-group" id="task-filters">
         <select class="filter-select" id="filter-status">
           <option value="">All Status</option>
           <option value="backlog">Backlog</option>
@@ -63,8 +80,24 @@
         </div>
       </div>
 
+      <!-- Notes controls (shown when Notes & Docs view is active) -->
+      <div class="filter-group" id="notes-filters" style="display:none">
+        <select class="filter-select" id="filter-note-category">
+          <option value="">All Categories</option>
+          <option value="meeting">Meeting Notes</option>
+          <option value="decision">Decisions</option>
+          <option value="reference">Reference</option>
+          <option value="spec">Specs</option>
+        </select>
+        <div class="search-wrapper">
+          <span class="search-icon">&#128269;</span>
+          <input type="text" class="search-input" id="search-notes" placeholder="Search notes...">
+        </div>
+      </div>
+
       <div class="controls-right">
         <button class="btn btn-primary" id="btn-new-task">+ New Task</button>
+        <button class="btn btn-primary" id="btn-new-note" style="display:none">+ New Note</button>
       </div>
     </div>
 
@@ -132,6 +165,30 @@
           </tbody>
         </table>
       </div>
+
+      <!-- Notes & Docs View -->
+      <div class="notes-view" id="notes-view" style="display:none">
+        <!-- Notes Section -->
+        <div class="notes-section">
+          <div class="section-header">
+            <h2 class="section-title">Notes</h2>
+          </div>
+          <div class="notes-grid" id="notes-grid">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Documents Section -->
+        <div class="docs-section">
+          <div class="section-header">
+            <h2 class="section-title">Documents</h2>
+            <span class="section-hint">Add files by committing to the <code>docs/</code> folder in the repo</span>
+          </div>
+          <div class="docs-list" id="docs-list">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
     </main>
 
     <!-- Footer -->
@@ -145,6 +202,7 @@
         <button class="btn btn-icon" id="btn-export" title="Export JSON">&#11123; Export</button>
         <button class="btn btn-icon" id="btn-import" title="Import JSON">&#11121; Import</button>
         <button class="btn btn-icon" id="btn-reset" title="Reset to defaults">&#8635; Reset</button>
+        <button class="btn btn-icon" id="btn-logout" title="Logout">&#9211; Logout</button>
       </div>
     </footer>
 
@@ -226,6 +284,56 @@
       </div>
     </div>
 
+    <!-- Note Modal -->
+    <div class="modal-overlay" id="note-modal-overlay">
+      <div class="modal" id="note-modal">
+        <div class="modal-header">
+          <h2 class="modal-title" id="note-modal-title">New Note</h2>
+          <button class="modal-close" id="note-modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="note-title">Title</label>
+            <input type="text" class="form-input" id="note-title" placeholder="Note title...">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="note-category">Category</label>
+              <select class="form-select" id="note-category">
+                <option value="meeting">Meeting Notes</option>
+                <option value="decision">Decisions</option>
+                <option value="reference">Reference</option>
+                <option value="spec">Specs</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="note-author">Author</label>
+              <select class="form-select" id="note-author">
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="note-body">Content <span style="font-weight:400; color:var(--text-muted)">(Markdown supported)</span></label>
+            <textarea class="form-textarea note-textarea" id="note-body" placeholder="Write your note here... Markdown is supported."></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label note-pin-label">
+              <input type="checkbox" id="note-pinned"> Pin this note to the top
+            </label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <div>
+            <button class="btn btn-danger" id="btn-delete-note" style="display:none">Delete</button>
+          </div>
+          <div class="modal-footer-right">
+            <button class="btn" id="note-btn-cancel">Cancel</button>
+            <button class="btn btn-primary" id="note-btn-save">Save Note</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- Confirm Dialog -->
     <div class="confirm-overlay" id="confirm-overlay">
       <div class="confirm-dialog">
@@ -245,11 +353,22 @@
     <input type="file" id="import-input" accept=".json">
   </div>
 
+  <script src="js/auth.js"></script>
   <script src="js/data.js"></script>
   <script src="js/filters.js"></script>
   <script src="js/board.js"></script>
   <script src="js/list.js"></script>
+  <script src="js/notes.js"></script>
+  <script src="js/docs.js"></script>
   <script src="js/modal.js"></script>
   <script src="js/app.js"></script>
+
+  <script>
+    // Boot: auth first, then app
+    document.addEventListener("DOMContentLoaded", () => {
+      const authed = Auth.init();
+      if (authed) App.init();
+    });
+  </script>
 </body>
 </html>

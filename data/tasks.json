@@ -469,5 +469,27 @@
       "due": "",
       "tags": ["performance", "optimization"]
     }
+  ],
+  "notes": [
+    {
+      "id": "N-001",
+      "title": "Project Kickoff — Imaginarium Town",
+      "body": "## Overview\n\nThe Imaginarium Town is the Living World map for ImagineBC — an interactive isometric town where members explore districts, visit buildings, interact with NPCs, and participate in the Imaginarium economy.\n\n## Key Goals\n\n- **Production-quality map** targeting the African market\n- **10 districts** separated by waterway channels, connected by 12 bridges\n- **165+ building slots** — mix of public centers and member channel buildings\n- **Real-time multiplayer** via SignalR\n- **Mobile-first** — must perform well on African mobile networks and devices\n\n## Team\n\n- **Dean** — Map Developer (Production)\n- **Osiris** — Project Lead / UX\n- **Erik** — Product Owner / Technical Lead\n\n## Integration Points\n\nThe map must integrate with the existing Imaginarium platform:\n- React 19 host application\n- ASP.NET Core backend (localhost:5221)\n- PostgreSQL database\n- SignalR real-time hubs\n- Achievement/gamification system (38 of 55 wired)\n- Channel entry/exit navigation",
+      "category": "reference",
+      "author": "osiris",
+      "created": "2026-03-30",
+      "updated": "2026-03-30",
+      "pinned": true
+    },
+    {
+      "id": "N-002",
+      "title": "Beta Map — Lessons Learned",
+      "body": "## What the Beta Proved\n\nA fully functional beta map was built over 28 development sessions using Phaser.js 3.90. Key learnings for the production build:\n\n## Technical Lessons\n\n- **A* pathfinding node cap matters** — started at 8K, needed 25K for the expanded 320x300 grid\n- **Depth sorting is critical** — isometric rendering requires careful z-ordering\n- **Sprite preloading prevents jank** — use MapAssetPrefetcher pattern\n- **Building entry points need door orientation** — 31 LEFT doors, 7 RIGHT doors across 38 buildings\n- **Click hijacking kills exploration** — don't redirect walkable tile clicks to nearby buildings\n- **Avatar flipX logic is tricky** — direction-based sprite flipping has been a recurring bug source\n- **NPC character IDs must be stored at spawn** — string-to-number conversion causes undefined lookups\n\n## Performance Insights\n\n- Cellular automata terrain generation is expensive — consider baking results\n- 320x300 grid with decorations = 637+ overlay tiles — runtime effects need feature flags\n- Custom images need 3-second timeout fallback for reliability\n\n## Architecture Patterns That Worked\n\n- **PhaserEventBus** singleton for React-to-Phaser communication\n- **Pre-generated JSON map** (305K lines) loaded at boot, not generated at runtime\n- **Terrain cost weighting** (road=1, grass=8, water=impassable)\n- **400ms dwell delay** for proximity panels to prevent spam\n- **localStorage avatar persistence** (position + character selection)",
+      "category": "reference",
+      "author": "osiris",
+      "created": "2026-03-30",
+      "updated": "2026-03-30",
+      "pinned": true
+    }
   ]
 }

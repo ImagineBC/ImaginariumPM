@@ -12,8 +12,14 @@ const App = (() => {
     // Load data
     await DataStore.load();
 
-    // Init modal
+    // Init modules
     TaskModal.init();
+    NotesView.init();
+
+    // Load docs from GitHub API
+    DocsView.load().then(() => {
+      if (_currentView === "notes") DocsView.render();
+    });
 
     // Populate filter dropdowns
     populateFilterDropdowns();
@@ -99,6 +105,14 @@ const App = (() => {
       });
     });
 
+    // Logout
+    document.getElementById("btn-logout").addEventListener("click", () => {
+      confirm("Logout", "You'll need the password to access the tracker again. Continue?", () => {
+        Auth.logout();
+        location.reload();
+      });
+    });
+
     // Confirm dialog buttons
     document.getElementById("confirm-cancel").addEventListener("click", closeConfirm);
     document.getElementById("confirm-ok").addEventListener("click", () => {
@@ -106,8 +120,8 @@ const App = (() => {
       closeConfirm();
     });
 
-    // Initial render
-    refresh();
+    // Initial render — setView ensures proper display state
+    setView("board");
   }
 
   function setView(view) {
@@ -121,13 +135,38 @@ const App = (() => {
     // Toggle view containers
     const board = document.getElementById("board-view");
     const list = document.getElementById("list-view");
+    const notes = document.getElementById("notes-view");
+
+    // Toggle filter bars
+    const taskFilters = document.getElementById("task-filters");
+    const notesFilters = document.getElementById("notes-filters");
+    const btnNewTask = document.getElementById("btn-new-task");
+    const btnNewNote = document.getElementById("btn-new-note");
+
+    board.classList.remove("active");
+    board.style.display = "none";
+    list.classList.remove("active");
+    list.style.display = "none";
+    notes.style.display = "none";
+    taskFilters.style.display = "none";
+    notesFilters.style.display = "none";
+    btnNewTask.style.display = "none";
+    btnNewNote.style.display = "none";
 
     if (view === "board") {
       board.classList.add("active");
-      list.classList.remove("active");
-    } else {
-      board.classList.remove("active");
+      board.style.display = "";
+      taskFilters.style.display = "";
+      btnNewTask.style.display = "";
+    } else if (view === "list") {
       list.classList.add("active");
+      list.style.display = "";
+      taskFilters.style.display = "";
+      btnNewTask.style.display = "";
+    } else if (view === "notes") {
+      notes.style.display = "";
+      notesFilters.style.display = "";
+      btnNewNote.style.display = "";
     }
 
     refresh();
@@ -138,9 +177,13 @@ const App = (() => {
     const tasks = DataStore.getTasks();
     const filtered = Filters.apply(tasks);
 
-    // Render views
+    // Render task views
     BoardView.render(filtered);
     ListView.render(filtered);
+
+    // Render notes & docs
+    NotesView.render();
+    DocsView.render();
 
     // Update stats
     renderStats();
@@ -148,11 +191,12 @@ const App = (() => {
     // Footer count
     const total = tasks.length;
     const showing = filtered.length;
+    const noteCount = DataStore.getNotes().length;
     const footerCount = document.getElementById("footer-count");
     if (showing < total) {
-      footerCount.textContent = `${showing} of ${total} tasks`;
+      footerCount.textContent = `${showing} of ${total} tasks · ${noteCount} notes`;
     } else {
-      footerCount.textContent = `${total} tasks`;
+      footerCount.textContent = `${total} tasks · ${noteCount} notes`;
     }
   }
 
@@ -227,6 +271,3 @@ const App = (() => {
 
   return { init, refresh, toast, confirm, setView };
 })();
-
-// Boot
-document.addEventListener("DOMContentLoaded", () => App.init());
